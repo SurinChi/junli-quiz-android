@@ -7,6 +7,7 @@
 ## 功能
 
 - **刷题**：顺序练习、随机 20 题、错题本、100 题 30 分钟模拟考试；按存档统计的答题面板，考试后可只读回顾。
+- **平板 / 折叠屏适宽**：宽屏自动使用侧边栏和居中限宽布局，练习模式两列；答题/回顾页 ≥768dp 时题目面板停靠右侧，可收起/重开，窄屏仍使用底部面板。
 - **速记与名词**：知识点逐条标记「已记住」，名词解释逐轮随机不重复。
 - **搜索**：按题目、答案、存档名、知识点正文/章节、名词术语/释义搜索，支持分类 chips。
 - **设置**：自动下一题与停留时间、取消二次确认（默认关闭）、存档卡片显示项、数据迁移等。
@@ -48,7 +49,7 @@ $env:Path = "$env:JAVA_HOME\bin;$env:ANDROID_HOME\platform-tools;$env:Path"
 .\gradlew.bat assembleDebug assembleRelease lintDebug
 ```
 
-当前 `app/build.gradle.kts` 的 release 构建沿用 Android 调试签名，适合自己安装测试；如需发布到应用商店请自行配置正式签名。`appVersionName = "1.22"`、`versionCode = 23`。
+当前 `app/build.gradle.kts` 的 release 构建沿用 Android 调试签名，适合自己安装测试；如需发布到应用商店请自行配置正式签名。`appVersionName = "1.23"`、`versionCode = 24`。
 
 ## 数据与隐私
 

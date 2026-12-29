@@ -48,6 +48,10 @@ class ProgressStore(context: Context) {
             )
         }.getOrDefault(BankUpdateMode.SILENT)
 
+    /** 宽屏停靠题目面板的偏好；独立于学习数据，不进入备份。 */
+    val dockPanelShown: Boolean
+        get() = prefs.getBoolean(KEY_DOCK_PANEL_SHOWN, true)
+
     val saveCardShowAccuracy: Boolean
         get() = prefs.getBoolean(KEY_CARD_ACCURACY, true)
 
@@ -123,6 +127,10 @@ class ProgressStore(context: Context) {
 
     fun setBankUpdateMode(mode: BankUpdateMode) {
         prefs.edit().putString(KEY_BANK_UPDATE_MODE, mode.name).apply()
+    }
+
+    fun setDockPanelShown(show: Boolean) {
+        prefs.edit().putBoolean(KEY_DOCK_PANEL_SHOWN, show).apply()
     }
 
     fun setSaveCardShowAccuracy(show: Boolean) {
@@ -230,6 +238,7 @@ class ProgressStore(context: Context) {
         const val KEY_AUTO_SECONDS = "auto_advance_seconds"
         const val KEY_UPDATE_MODE = "update_check_mode"
         const val KEY_BANK_UPDATE_MODE = "bank_update_mode"
+        const val KEY_DOCK_PANEL_SHOWN = "dock_panel_shown"
         const val KEY_CARD_ACCURACY = "save_card_show_accuracy"
         const val KEY_CARD_TIME = "save_card_show_time"
         const val KEY_CARD_STATUS = "save_card_show_status"

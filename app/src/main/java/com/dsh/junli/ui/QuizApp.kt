@@ -96,8 +96,23 @@ enum class MainTab { PRACTICE, KNOWLEDGE, TERM }
 
 @Composable
 fun QuizApp(viewModel: QuizViewModel = viewModel()) {
+    val colors = MochiTheme.colorScheme
     if (viewModel.onboardingVisible) {
-        OnboardingScreen(viewModel)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(colors.background),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .widthIn(max = 820.dp)
+                    .fillMaxWidth()
+            ) {
+                OnboardingScreen(viewModel)
+            }
+        }
         return
     }
     LaunchedEffect(Unit) {
@@ -153,69 +168,91 @@ fun QuizApp(viewModel: QuizViewModel = viewModel()) {
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .background(colors.background)
+            .then(
+                if (secondaryTarget != null) {
+                    Modifier.swipeBackToPrevious(
+                        isExcluded = { point ->
+                            viewModel.swipeBackExclusion?.contains(point) == true
+                        }
+                    ) { viewModel.navigateBack() }
+                } else {
+                    Modifier
+                }
+            )
             .mochiSheetBackdrop(browser.sheetState)
     ) {
-        AnimatedContent(
-            targetState = secondaryTarget,
+        Box(
             modifier = Modifier
-                .fillMaxSize()
-                .then(
-                    if (secondaryTarget != null) {
-                        Modifier.swipeBackToPrevious(
-                            isExcluded = { point ->
-                                viewModel.swipeBackExclusion?.contains(point) == true
-                            }
-                        ) { viewModel.navigateBack() }
+                .fillMaxHeight()
+                .widthIn(max = 1120.dp)
+                .fillMaxWidth()
+                .align(Alignment.TopCenter)
+        ) {
+            AnimatedContent(
+                targetState = secondaryTarget,
+                modifier = Modifier.fillMaxSize(),
+                transitionSpec = {
+                    val enteringDetail = targetState != null &&
+                        (initialState == null || detailDepth(targetState) >= detailDepth(initialState))
+                    if (enteringDetail) {
+                        (slideInHorizontally { fullWidth -> fullWidth } + fadeIn()) togetherWith
+                            (slideOutHorizontally { fullWidth -> -fullWidth / 3 } + fadeOut())
                     } else {
-                        Modifier
+                        (slideInHorizontally { fullWidth -> -fullWidth / 3 } + fadeIn()) togetherWith
+                            (slideOutHorizontally { fullWidth -> fullWidth } + fadeOut())
                     }
-                ),
-            transitionSpec = {
-                val enteringDetail = targetState != null &&
-                    (initialState == null || detailDepth(targetState) >= detailDepth(initialState))
-                if (enteringDetail) {
-                    (slideInHorizontally { fullWidth -> fullWidth } + fadeIn()) togetherWith
-                        (slideOutHorizontally { fullWidth -> -fullWidth / 3 } + fadeOut())
-                } else {
-                    (slideInHorizontally { fullWidth -> -fullWidth / 3 } + fadeIn()) togetherWith
-                        (slideOutHorizontally { fullWidth -> fullWidth } + fadeOut())
-                }
-            },
-            label = "screenPush"
-        ) { targetScreen ->
-            if (targetScreen == null) {
-                MochiTabScaffold(
-                    items = tabs,
-                    state = tabState,
-                    behavior = tabBehavior,
-                    collapseOnScroll = false,
-                    onSelect = { index ->
-                        when (MainTab.entries[index]) {
-                            MainTab.PRACTICE -> viewModel.openPractice()
-                            MainTab.KNOWLEDGE -> viewModel.openKnowledge()
-                            MainTab.TERM -> viewModel.openTerm()
+                },
+                label = "screenPush"
+            ) { targetScreen ->
+                val pageMaxWidth =
+                    if (targetScreen == Screen.QUIZ || targetScreen == Screen.REVIEW) 1120.dp else 900.dp
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .widthIn(max = pageMaxWidth)
+                            .fillMaxWidth()
+                    ) {
+                        if (targetScreen == null) {
+                            MochiTabScaffold(
+                                items = tabs,
+                                state = tabState,
+                                behavior = tabBehavior,
+                                collapseOnScroll = false,
+                                onSelect = { index ->
+                                    when (MainTab.entries[index]) {
+                                        MainTab.PRACTICE -> viewModel.openPractice()
+                                        MainTab.KNOWLEDGE -> viewModel.openKnowledge()
+                                        MainTab.TERM -> viewModel.openTerm()
+                                    }
+                                }
+                            ) { index ->
+                                when (MainTab.entries[index]) {
+                                    MainTab.PRACTICE -> PracticeScreen(viewModel)
+                                    MainTab.KNOWLEDGE -> KnowledgeListScreen(viewModel)
+                                    MainTab.TERM -> TermListScreen(viewModel)
+                                }
+                            }
+                        } else {
+                            when (targetScreen) {
+                                Screen.MODE_SAVES -> ModeSavesScreen(viewModel)
+                                Screen.QUIZ -> QuizScreen(viewModel)
+                                Screen.RESULT -> ResultScreen(viewModel)
+                                Screen.REVIEW -> ReviewScreen(viewModel)
+                                Screen.KNOWLEDGE_RUN -> KnowledgeScreen(viewModel)
+                                Screen.TERM_RUN -> TermScreen(viewModel)
+                                Screen.SEARCH -> SearchScreen(viewModel)
+                                Screen.LICENSES -> LicensesScreen(viewModel)
+                                Screen.USER_AGREEMENT -> UserAgreementScreen(viewModel)
+                                Screen.SETTINGS -> SettingsScreen(viewModel)
+                                else -> PracticeScreen(viewModel)
+                            }
                         }
                     }
-                ) { index ->
-                    when (MainTab.entries[index]) {
-                        MainTab.PRACTICE -> PracticeScreen(viewModel)
-                        MainTab.KNOWLEDGE -> KnowledgeListScreen(viewModel)
-                        MainTab.TERM -> TermListScreen(viewModel)
-                    }
-                }
-            } else {
-                when (targetScreen) {
-                    Screen.MODE_SAVES -> ModeSavesScreen(viewModel)
-                    Screen.QUIZ -> QuizScreen(viewModel)
-                    Screen.RESULT -> ResultScreen(viewModel)
-                    Screen.REVIEW -> ReviewScreen(viewModel)
-                    Screen.KNOWLEDGE_RUN -> KnowledgeScreen(viewModel)
-                    Screen.TERM_RUN -> TermScreen(viewModel)
-                    Screen.SEARCH -> SearchScreen(viewModel)
-                    Screen.LICENSES -> LicensesScreen(viewModel)
-                    Screen.USER_AGREEMENT -> UserAgreementScreen(viewModel)
-                    Screen.SETTINGS -> SettingsScreen(viewModel)
-                    else -> PracticeScreen(viewModel)
                 }
             }
         }

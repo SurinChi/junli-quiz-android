@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -92,7 +93,25 @@ fun ReviewScreen(viewModel: QuizViewModel) {
         initial = MochiSheetDetent.Large
     )
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    WideQuestionLayout(
+        panelShown = viewModel.dockPanelShown,
+        panel = {
+            QuestionPanelDockSurface {
+                ReviewPanelContent(
+                    questions = questions,
+                    save = save,
+                    currentIndex = index,
+                    visible = viewModel.dockPanelShown,
+                    followCurrent = true,
+                    closeOnJump = false,
+                    onJump = { viewModel.reviewJumpTo(it) },
+                    onDismiss = { viewModel.updateDockPanelShown(false) }
+                )
+            }
+        }
+    ) { wide ->
+        LaunchedEffect(wide) { if (wide) sheetState.hide() }
+        Box(modifier = Modifier.fillMaxSize()) {
         MochiCompactTitleScaffold(
             title = if (isExam) "考试回顾" else "题目回顾",
             subtitle = "第 ${index + 1} 题 / 共 $total 题 · 只读",
@@ -100,7 +119,13 @@ fun ReviewScreen(viewModel: QuizViewModel) {
             modifier = Modifier.mochiVelocityBlur(scrollState),
             navigationIcon = { MochiBackButton(onClick = { viewModel.closeReview() }) },
             actions = {
-                MochiBarButton(text = "题目", onClick = { sheetState.show() })
+                MochiBarButton(
+                    text = "题目",
+                    onClick = {
+                        if (wide) viewModel.updateDockPanelShown(!viewModel.dockPanelShown)
+                        else sheetState.show()
+                    }
+                )
             }
         ) {
             MochiProgressBar(
@@ -231,6 +256,7 @@ fun ReviewScreen(viewModel: QuizViewModel) {
         MochiSurface(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .widthIn(max = 640.dp)
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .padding(horizontal = 10.dp, vertical = 8.dp),
@@ -265,6 +291,7 @@ fun ReviewScreen(viewModel: QuizViewModel) {
             }
         }
     }
+    }
 
     MochiSheet(
         state = sheetState,
@@ -281,6 +308,8 @@ fun ReviewScreen(viewModel: QuizViewModel) {
                 save = save,
                 currentIndex = index,
                 visible = sheetState.isVisible,
+                followCurrent = false,
+                closeOnJump = true,
                 onJump = { viewModel.reviewJumpTo(it) },
                 onDismiss = { sheetState.hide() }
             )
@@ -297,6 +326,8 @@ private fun ColumnScope.ReviewPanelContent(
     save: QuizSave,
     currentIndex: Int,
     visible: Boolean,
+    followCurrent: Boolean,
+    closeOnJump: Boolean,
     onJump: (Int) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -306,9 +337,14 @@ private fun ColumnScope.ReviewPanelContent(
     val isExam = save.mode == QuizMode.EXAM
     val gridState: LazyGridState = rememberLazyGridState()
 
-    LaunchedEffect(visible) {
-        if (visible && questions.isNotEmpty()) {
-            gridState.scrollToItem(currentIndex.coerceIn(0, questions.lastIndex))
+    LaunchedEffect(visible, currentIndex) {
+        if (!visible || questions.isEmpty()) return@LaunchedEffect
+        val target = currentIndex.coerceIn(0, questions.lastIndex)
+        val info = gridState.layoutInfo.visibleItemsInfo
+        when {
+            info.isEmpty() || info.none { it.index == target } ->
+                if (followCurrent && info.isNotEmpty()) gridState.animateScrollToItem(target)
+                else gridState.scrollToItem(target)
         }
     }
 
@@ -373,7 +409,7 @@ private fun ColumnScope.ReviewPanelContent(
                     )
                     .clickable {
                         onJump(idx)
-                        onDismiss()
+                        if (closeOnJump) onDismiss()
                     },
                 contentAlignment = Alignment.Center
             ) {

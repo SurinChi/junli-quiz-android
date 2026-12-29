@@ -1,4 +1,4 @@
-package com.dsh.junli.ui
+﻿package com.dsh.junli.ui
 
 import android.app.Application
 import android.content.Context
@@ -186,6 +186,9 @@ class QuizViewModel(application: Application) : AndroidViewModel(application) {
         private set
 
     var bankUpdateMode by mutableStateOf(store.bankUpdateMode)
+        private set
+
+    var dockPanelShown by mutableStateOf(store.dockPanelShown)
         private set
 
     /** 已下载等待下次启动生效的题库版本（供设置页提示）。 */
@@ -1195,6 +1198,11 @@ class QuizViewModel(application: Application) : AndroidViewModel(application) {
         bankUpdateMode = mode
         store.setBankUpdateMode(mode)
         if (mode == BankUpdateMode.SILENT) checkForBankUpdateOnStartup()
+    }
+
+    fun updateDockPanelShown(show: Boolean) {
+        dockPanelShown = show
+        store.setDockPanelShown(show)
     }
 
     fun dismissBankNotice() {

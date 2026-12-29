@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -105,7 +106,27 @@ fun QuizScreen(viewModel: QuizViewModel) {
     val isLast = viewModel.index >= viewModel.questions.lastIndex
     val scrollState = rememberScrollState()
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    WideQuestionLayout(
+        panelShown = viewModel.dockPanelShown,
+        panel = {
+            QuestionPanelDockSurface {
+                QuestionPanelContent(
+                    questions = viewModel.questions,
+                    answers = viewModel.answers,
+                    submittedIds = viewModel.submittedIds,
+                    currentIndex = viewModel.index,
+                    mode = mode,
+                    visible = viewModel.dockPanelShown,
+                    followCurrent = true,
+                    closeOnJump = false,
+                    onJump = { viewModel.jumpTo(it) },
+                    onDismiss = { viewModel.updateDockPanelShown(false) }
+                )
+            }
+        }
+    ) { wide ->
+        LaunchedEffect(wide) { if (wide) sheetState.hide() }
+        Box(modifier = Modifier.fillMaxSize()) {
         MochiCompactTitleScaffold(
             title = mode.title(),
             subtitle = "第 ${viewModel.index + 1} 题 / 共 $total 题",
@@ -124,8 +145,13 @@ fun QuizScreen(viewModel: QuizViewModel) {
                 MochiBarButton(
                     text = "题目",
                     onClick = {
-                        viewModel.pauseAutoAdvance()
-                        sheetState.show()
+                        if (wide) {
+                            if (!viewModel.dockPanelShown) viewModel.pauseAutoAdvance()
+                            viewModel.updateDockPanelShown(!viewModel.dockPanelShown)
+                        } else {
+                            viewModel.pauseAutoAdvance()
+                            sheetState.show()
+                        }
                     }
                 )
             }
@@ -182,6 +208,7 @@ fun QuizScreen(viewModel: QuizViewModel) {
         MochiSurface(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .widthIn(max = 640.dp)
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .padding(horizontal = 10.dp, vertical = 8.dp),
@@ -264,6 +291,7 @@ fun QuizScreen(viewModel: QuizViewModel) {
             }
         }
     }
+    }
 
     MochiSheet(
         state = sheetState,
@@ -282,6 +310,8 @@ fun QuizScreen(viewModel: QuizViewModel) {
                 currentIndex = viewModel.index,
                 mode = mode,
                 visible = sheetState.isVisible,
+                followCurrent = false,
+                closeOnJump = true,
                 onJump = { viewModel.jumpTo(it) },
                 onDismiss = { sheetState.hide() }
             )
@@ -480,6 +510,8 @@ private fun ColumnScope.QuestionPanelContent(
     currentIndex: Int,
     mode: QuizMode,
     visible: Boolean,
+    followCurrent: Boolean,
+    closeOnJump: Boolean,
     onJump: (Int) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -489,9 +521,14 @@ private fun ColumnScope.QuestionPanelContent(
     val gridState: LazyGridState = rememberLazyGridState()
 
     // 每次打开面板都定位到当前题；跳到别题后再打开也会重新定位。
-    LaunchedEffect(visible) {
-        if (visible && questions.isNotEmpty()) {
-            gridState.scrollToItem(currentIndex.coerceIn(0, questions.lastIndex))
+    LaunchedEffect(visible, currentIndex) {
+        if (!visible || questions.isEmpty()) return@LaunchedEffect
+        val target = currentIndex.coerceIn(0, questions.lastIndex)
+        val info = gridState.layoutInfo.visibleItemsInfo
+        when {
+            info.isEmpty() || info.none { it.index == target } ->
+                if (followCurrent && info.isNotEmpty()) gridState.animateScrollToItem(target)
+                else gridState.scrollToItem(target)
         }
     }
 
@@ -567,7 +604,7 @@ private fun ColumnScope.QuestionPanelContent(
                     )
                     .clickable {
                         onJump(idx)
-                        onDismiss()
+                        if (closeOnJump) onDismiss()
                     },
                 contentAlignment = Alignment.Center
             ) {

@@ -34,20 +34,16 @@ fun AnnouncementDialog(viewModel: QuizViewModel) {
         content = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 AnnouncementItem(
-                    title = "1. 题库动态更新",
-                    note = "启动时后台检查 Gitee 题库，下载完成后在下次启动替换并弹出公告；原有答题记录和存档会保留。可在 设置 → 题库 → 题库更新 选择「静默更新」或「永不更新」。"
+                    title = "1. 平板 / 折叠屏宽屏布局",
+                    note = "平板、折叠屏和横屏窗口下，一级页面自动使用侧边栏导航；列表、设置与表单限制在居中的阅读宽度，练习模式的四种入口排成两列。"
                 )
                 AnnouncementItem(
-                    title = "2. 全新应用图标",
-                    note = "应用启用了全新的书本、金星与红花图标。"
+                    title = "2. 题目面板宽屏停靠",
+                    note = "可用宽度 ≥768dp 时，答题页和回顾页的题目面板停在右侧，不再弹底部面板；点顶栏「题目」或面板「关闭」可收起/重开，切题时面板自动跟随。窄屏仍使用底部面板。"
                 )
                 AnnouncementItem(
-                    title = "3. 首次使用引导",
-                    note = "首次进入会分步介绍刷题模式、题目面板、速记与名词、搜索菜单和题库更新，可随时跳过。"
-                )
-                AnnouncementItem(
-                    title = "4. GitHub 开源",
-                    note = "反馈和题库勘误/新增改为跳转 GitHub Issues；抽屉菜单新增「项目地址」一栏。"
+                    title = "3. 旋转与折叠自适应",
+                    note = "解除竖屏锁定；旋转屏幕、展开折叠屏或调整窗口大小时，布局会随宽度切换，答题进度和题目面板停靠偏好都会保留。"
                 )
             }
         }

@@ -6,7 +6,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val appVersionName = "1.22"
+val appVersionName = "1.23"
 
 android {
     namespace = "com.dsh.junli"
@@ -17,7 +17,7 @@ android {
         applicationId = "com.dsh.junli"
         minSdk = 24
         targetSdk = 34
-        versionCode = 23
+        versionCode = 24
         versionName = appVersionName
     }
 
