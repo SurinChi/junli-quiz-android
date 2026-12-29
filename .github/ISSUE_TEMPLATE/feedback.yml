@@ -1,0 +1,41 @@
+name: 反馈
+description: 报告问题或提出功能建议
+title: "[反馈] "
+labels:
+  - feedback
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。请不要在公开 Issue 中填写联系方式或其他敏感信息。
+  - type: input
+    id: app-version
+    attributes:
+      label: 应用版本
+      description: 在「设置 → 更新 → 当前版本」中查看
+      placeholder: "1.22"
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题或建议
+      description: 描述你遇到的问题，或希望增加的功能
+      placeholder: 请尽量写清操作步骤、预期结果和实际结果
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 设备与系统
+      placeholder: "例如：Pixel 7 / Android 15"
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息
+      description: 可附截图、日志或其他上下文
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 隐私提醒
+      options:
+        - label: 我确认没有在公开 Issue 中填写联系方式或其他敏感信息
+          required: true

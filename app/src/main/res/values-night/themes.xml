@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.JunliQuiz" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#101512</item>
+        <item name="android:colorAccent">#A7D4BC</item>
+    </style>
+</resources>

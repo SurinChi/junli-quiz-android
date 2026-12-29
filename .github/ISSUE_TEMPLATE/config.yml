@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 题库数据仓库
+    url: https://gitee.com/surinchi/junli-quiz-data
+    about: 查看公开的动态题库数据、版本清单和更新说明
+  - name: 最新发行版
+    url: https://gitee.com/surinchi/junli-quiz-releases/releases
+    about: 下载 Android 安装包、查看版本记录
