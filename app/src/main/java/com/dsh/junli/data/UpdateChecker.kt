@@ -23,21 +23,20 @@ sealed interface UpdateLookup {
 }
 
 /**
- * 从 Gitee 仓库的「发行版（Releases）」读取新版本。
- * 仓库只存放公开的构建产物与 README，不包含源码。
+ * GitHub 开源版：从 GitHub 仓库的「发行版（Releases）」读取新版本。
  * 发布新版本时：标题 tag 用 v1.8 这样的格式，并把 APK 作为附件上传。
  */
 object UpdateChecker {
-    const val GITEE_OWNER = "surinchi"
-    const val GITEE_REPO = "junli-quiz-releases"
-    const val GITEE_REPO_URL = "https://gitee.com/$GITEE_OWNER/$GITEE_REPO"
+    const val GITHUB_OWNER = "SurinChi"
+    const val GITHUB_REPO = "junli-quiz-android"
+    const val GITHUB_REPO_URL = "https://github.com/$GITHUB_OWNER/$GITHUB_REPO"
     private const val RELEASES_API =
-        "https://gitee.com/api/v5/repos/$GITEE_OWNER/$GITEE_REPO/releases?direction=desc&per_page=30"
+        "https://api.github.com/repos/$GITHUB_OWNER/$GITHUB_REPO/releases?per_page=30"
 
     fun fetchLatest(currentVersionName: String): UpdateLookup {
         val body = httpGetText(RELEASES_API)
         val releases = JSONArray(body)
-        if (releases.length() == 0) throw IOException("Gitee 仓库还没有发布版本")
+        if (releases.length() == 0) throw IOException("GitHub 仓库还没有发布版本")
 
         var bestVersion: List<Int>? = null
         var bestInfo: UpdateInfo? = null
@@ -169,7 +168,7 @@ object UpdateChecker {
             connection.readTimeout = 30_000
             connection.setRequestProperty("User-Agent", "JunliQuiz-UpdateChecker")
             connection.setRequestProperty("Accept", accept)
-            connection.setRequestProperty("Referer", "https://gitee.com/")
+            connection.setRequestProperty("Referer", "https://github.com/")
             val code = connection.responseCode
             if (code in 300..399) {
                 val location = connection.getHeaderField("Location")
@@ -182,7 +181,7 @@ object UpdateChecker {
             }
             if (code !in 200..299) {
                 connection.disconnect()
-                if (code == 404) throw IOException("没有找到发布页，请确认 Gitee 仓库已经创建并发布过版本")
+                if (code == 404) throw IOException("没有找到发布页，请确认 GitHub 仓库已经创建并发布过版本")
                 throw IOException("服务器返回 HTTP $code")
             }
             return connection

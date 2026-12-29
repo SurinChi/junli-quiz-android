@@ -14,6 +14,7 @@
 - **数据迁移**：设置里可导出/导入单个 JSON（`formatVersion=1`），支持覆盖和融合；与最新网页版格式兼容。
 - **反馈与题库勘误/新增**：打开 GitHub Issues 表单（[反馈](https://github.com/SurinChi/junli-quiz-android/issues/new?template=feedback.yml) / [题库勘误/新增](https://github.com/SurinChi/junli-quiz-android/issues/new?template=content-correction.yml)）。
 - **更新提醒**：设置里可检查应用新版本，并选择启动时提醒或永不提醒。
+- **应用更新来源**：GitHub 版从 [GitHub Releases](https://github.com/SurinChi/junli-quiz-android/releases) 读取并下载新 APK，不读取 Gitee 发行版；题库数据仍从 Gitee 公开题库数据仓库检查/下载。
 
 ## 题库动态更新
 
@@ -53,8 +54,8 @@ $env:Path = "$env:JAVA_HOME\bin;$env:ANDROID_HOME\platform-tools;$env:Path"
 
 - 学习记录、存档和设置只保存在本机 `SharedPreferences`，不需要账号登录。
 - 联网仅用于：
-  - 检查 Gitee 发行版更新（`UpdateChecker`）；
-  - 从 Gitee 题库数据仓库检查/下载题库；
+  - 检查 GitHub Releases 应用更新（`UpdateChecker`）；
+  - 从 Gitee 题库数据仓库检查/下载题库（仅题库数据）；
   - 打开 GitHub Issues 或项目地址（由浏览器面板加载 GitHub）。
 - 源码已移除 FormSubmit 别名、个人联系邮箱、凭据；保留作者 SurinChi 的署名与头像、贡献者春离安然～的致谢与头像、个人主页链接（与 Gitee 版一致）。
 - 本项目不会上传学习记录。

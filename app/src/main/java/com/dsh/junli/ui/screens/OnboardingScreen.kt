@@ -110,7 +110,8 @@ fun OnboardingScreen(viewModel: QuizViewModel) {
     val styles = MochiTheme.textStyles
     var page by rememberSaveable { mutableIntStateOf(0) }
     val scrollState = rememberScrollState()
-    val lastPage = guidePages.lastIndex
+    // page 0 是用户协议，page 1..guidePages.size 对应 guidePages[0..lastIndex]
+    val lastPage = guidePages.size
     BackHandler(enabled = page > 0) { page -= 1 }
 
     Box(
@@ -156,7 +157,7 @@ fun OnboardingScreen(viewModel: QuizViewModel) {
                 }
             }
         } else {
-            val guide = guidePages[page]
+            val guide = guidePages[page - 1]
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -167,7 +168,7 @@ fun OnboardingScreen(viewModel: QuizViewModel) {
                     .padding(top = 28.dp, bottom = 132.dp)
             ) {
                 Text(
-                    text = if (page == 1) "首次使用引导" else "首次使用引导 · 第 ${page} / ${lastPage} 步",
+                    text = if (page == 1) "首次使用引导" else "首次使用引导 · 第 ${page - 1} / ${lastPage - 1} 步",
                     style = styles.footnote,
                     color = colors.primary
                 )
